@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; background-color: #faf1e6; }
+  body {
+    font-family: 'Cormorant Garamond', serif;
+    color: #3e2c1b;
+    overflow-x: hidden;
+  }
+  body.cover-locked { overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #petal-canvas { display: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
