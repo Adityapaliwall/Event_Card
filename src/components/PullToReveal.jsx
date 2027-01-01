@@ -13,6 +13,7 @@ export default function PullToReveal() {
   const trackRef = useRef(null)
   const knobRef = useRef(null)
   const progressRef = useRef(0)
+  const dragStart = useRef({ x: 0, progress: 0 })
 
   const revealed = progress >= 0.99
 
@@ -22,6 +23,7 @@ export default function PullToReveal() {
     setProgress(next)
   }, [])
 
+  // Measure slider width responsively
   useEffect(() => {
     const track = trackRef.current
     const knob = knobRef.current
@@ -41,67 +43,97 @@ export default function PullToReveal() {
     return () => observer.disconnect()
   }, [])
 
-  const updateFromPointer = (clientX) => {
-    if (!trackRef.current || maxX <= 0) return
-
-    const rect = trackRef.current.getBoundingClientRect()
-    const knobWidth = knobRef.current?.offsetWidth || 56
-    const left = clientX - rect.left - knobWidth / 2
-
-    updateProgress(left / maxX)
-  }
-
+  // Start dragging anywhere on the cover
   const handlePointerDown = (event) => {
     if (revealed) return
 
     event.preventDefault()
+
+    dragStart.current = {
+      x: event.clientX,
+      progress: progressRef.current,
+    }
+
     event.currentTarget.setPointerCapture(event.pointerId)
     setDragging(true)
-    updateFromPointer(event.clientX)
   }
 
+  // Move the reveal according to finger movement
   const handlePointerMove = (event) => {
-    if (!dragging) return
-    updateFromPointer(event.clientX)
+    if (!dragging || maxX <= 0) return
+
+    const distance = event.clientX - dragStart.current.x
+
+    updateProgress(
+      dragStart.current.progress + distance / maxX
+    )
   }
 
+  // Complete or reset the reveal
   const handlePointerUp = (event) => {
     if (!dragging) return
 
+    const distance = Math.abs(
+      event.clientX - dragStart.current.x
+    )
+
     setDragging(false)
 
-    const completed = progressRef.current >= 0.4
-    updateProgress(completed ? 1 : 0)
+    if (distance < 8) {
+      updateProgress(1)
+    } else {
+      updateProgress(progressRef.current >= 0.4 ? 1 : 0)
+    }
 
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId)
     }
   }
 
+  // Keyboard accessibility
   const handleKeyDown = (event) => {
     if (revealed) return
 
     if (event.key === 'ArrowRight' || event.key === 'End') {
       event.preventDefault()
-      updateProgress(event.key === 'End' ? 1 : Math.min(1, progressRef.current + 0.1))
+      updateProgress(
+        event.key === 'End'
+          ? 1
+          : Math.min(1, progressRef.current + 0.1)
+      )
     } else if (event.key === 'ArrowLeft' || event.key === 'Home') {
       event.preventDefault()
-      updateProgress(event.key === 'Home' ? 0 : Math.max(0, progressRef.current - 0.1))
+      updateProgress(
+        event.key === 'Home'
+          ? 0
+          : Math.max(0, progressRef.current - 0.1)
+      )
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       updateProgress(1)
     }
   }
 
+  // Google Calendar event
   const handleCalendar = () => {
-    const { groom, bride, invitationMessage, dateISO } = weddingData.couple
+    const {
+      groom,
+      bride,
+      invitationMessage,
+      dateISO,
+    } = weddingData.couple
+
     const { venue } = weddingData
 
     const start = new Date(dateISO)
-    const end = new Date(start.getTime() + 3 * 60 * 60 * 1000)
+    const end = new Date(
+      start.getTime() + 3 * 60 * 60 * 1000
+    )
 
     const formatDate = (date) =>
-      date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+      date.toISOString()
+        .replace(/[-:]/g, '')
+        .replace(/\.\d{3}/, '')
 
     const title = `${groom.firstName} & ${bride.firstName} Wedding`
     const location = `${venue.name}, ${venue.address}`
@@ -122,7 +154,10 @@ export default function PullToReveal() {
       initial={{ opacity: 0, y: 35 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+      transition={{
+        duration: 0.8,
+        ease: [0.22, 1, 0.36, 1],
+      }}
     >
       <div
         className="relative rounded-[30px] overflow-hidden min-h-[380px]"
@@ -136,9 +171,11 @@ export default function PullToReveal() {
         <div className="px-5 pt-10 pb-24 text-center">
           <div className="flex items-center justify-center gap-2 mb-3">
             <Sparkles className="w-4 h-4 text-[#c5a028]" />
+
             <p className="font-sans text-[0.72rem] tracking-[4px] uppercase text-ink-soft">
               Save the Date
             </p>
+
             <Sparkles className="w-4 h-4 text-[#c5a028]" />
           </div>
 
@@ -162,23 +199,42 @@ export default function PullToReveal() {
           </button>
         </div>
 
-        {/* Reveal cover */}
+        {/* Full cover: swipe anywhere to reveal */}
         <div
           className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-3 p-6 text-center rounded-[30px]"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
           style={{
             background: `
-              radial-gradient(circle at 25% 20%, rgba(255,252,249,0.95), transparent 55%),
-              linear-gradient(135deg, #f5ded2 0%, #e8b8ae 100%)
+              radial-gradient(
+                circle at 25% 20%,
+                rgba(255,252,249,0.95),
+                transparent 55%
+              ),
+              linear-gradient(
+                135deg,
+                #f5ded2 0%,
+                #e8b8ae 100%
+              )
             `,
             clipPath: `inset(0 0 0 ${progress * 100}%)`,
             transition: dragging
               ? 'none'
               : 'clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1)',
             pointerEvents: revealed ? 'none' : 'auto',
+            touchAction: 'pan-y',
+            cursor: dragging ? 'grabbing' : 'grab',
+            userSelect: 'none',
+            WebkitUserSelect: 'none',
           }}
         >
           <motion.div
-            animate={{ x: [0, 9, 0], rotate: [0, -5, 0] }}
+            animate={{
+              x: [0, 9, 0],
+              rotate: [0, -5, 0],
+            }}
             transition={{
               duration: 1.7,
               repeat: Infinity,
@@ -197,11 +253,11 @@ export default function PullToReveal() {
           </p>
 
           <p className="font-sans text-[0.68rem] tracking-[2px] uppercase text-ink-soft mt-1">
-            Slide the golden handle to reveal
+            Swipe anywhere to reveal
           </p>
         </div>
 
-        {/* Slider track */}
+        {/* Golden slider handle */}
         <div
           ref={trackRef}
           className="absolute left-6 right-6 bottom-9 h-2 z-[7] rounded-full"
@@ -210,7 +266,7 @@ export default function PullToReveal() {
             boxShadow: '0 4px 12px rgba(197,160,40,0.3)',
             opacity: revealed ? 0 : 1,
             transition: 'opacity 0.4s ease',
-            pointerEvents: revealed ? 'none' : 'auto',
+            pointerEvents: 'none',
           }}
         >
           <div
@@ -221,8 +277,10 @@ export default function PullToReveal() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(progress * 100)}
-            aria-valuetext={revealed ? 'Invitation revealed' : 'Slide to reveal'}
-            className="absolute top-1/2 w-14 h-14 rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing touch-none select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a77b19]"
+            aria-valuetext={
+              revealed ? 'Invitation revealed' : 'Slide to reveal'
+            }
+            className="absolute top-1/2 w-14 h-14 rounded-full flex items-center justify-center select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a77b19]"
             style={{
               left: 0,
               transform: `translate(${progress * maxX}px, -50%)`,
@@ -235,17 +293,13 @@ export default function PullToReveal() {
               color: '#6e2c38',
               zIndex: 8,
             }}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
             onKeyDown={handleKeyDown}
           >
             <ChevronRight className="w-6 h-6" />
           </div>
         </div>
 
-        {/* Tap to reveal */}
+        {/* Tap alternative */}
         {!revealed && (
           <button
             type="button"
