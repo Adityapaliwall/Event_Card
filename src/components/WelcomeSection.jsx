@@ -1,3 +1,4 @@
+
 import { motion } from 'framer-motion'
 import { weddingData } from '../data/weddingData'
 import SectionReveal from './SectionReveal'
@@ -6,7 +7,7 @@ export default function WelcomeSection() {
   const { groom, bride, invitationMessage } = weddingData.couple
 
   return (
-    <SectionReveal className="text-center mb-12 pt-8">
+    <SectionReveal className="text-center mb-12 pt-8 px-3">
       <motion.div
         className="w-[78px] h-[78px] mx-auto mb-4 rounded-full flex items-center justify-center text-rose-dark"
         style={{
@@ -31,35 +32,45 @@ export default function WelcomeSection() {
       </motion.p>
 
       <motion.h2
-        className="font-script text-5xl text-rose-dark leading-none my-3"
+        className="font-script text-[clamp(2.5rem,8vw,3rem)] leading-[1.2] text-rose-dark my-3 flex flex-wrap justify-center items-center gap-x-2"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.55, duration: 0.8 }}
       >
-        {groom.firstName}
-        <span className="font-serif text-4xl text-gold mx-2 align-middle">&</span>
-        {bride.firstName}
+        <span>{groom.firstName}</span>
+        <span className="font-serif text-3xl sm:text-4xl text-gold">&</span>
+        <span>{bride.firstName}</span>
       </motion.h2>
 
       <motion.div
-        className="flex flex-wrap justify-center items-center gap-6 my-6"
+        className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-start gap-5 sm:gap-6 my-7 max-w-[520px] mx-auto w-full"
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.75, duration: 0.7 }}
       >
-        <div>
-          <p className="font-sans text-[0.68rem] tracking-[2px] uppercase text-ink-soft mb-1">Son of</p>
-          <p className="text-ink-mid font-medium">{groom.parents}</p>
+        <div className="w-full min-w-0 text-center">
+          <p className="font-sans text-[0.68rem] tracking-[2px] uppercase text-ink-soft mb-2">
+            Son of
+          </p>
+          <p className="text-ink-mid font-medium text-base leading-relaxed break-words">
+            {groom.parents}
+          </p>
         </div>
-        <span className="text-gold text-xl">•</span>
-        <div>
-          <p className="font-sans text-[0.68rem] tracking-[2px] uppercase text-ink-soft mb-1">Daughter of</p>
-          <p className="text-ink-mid font-medium">{bride.parents}</p>
+
+        <span className="hidden sm:block text-gold text-xl pt-5">•</span>
+
+        <div className="w-full min-w-0 text-center">
+          <p className="font-sans text-[0.68rem] tracking-[2px] uppercase text-ink-soft mb-2">
+            Daughter of
+          </p>
+          <p className="text-ink-mid font-medium text-base leading-relaxed break-words">
+            {bride.parents}
+          </p>
         </div>
       </motion.div>
 
       <motion.p
-        className="italic text-lg text-ink-mid border-t border-b border-dashed border-gold/50 py-4 px-2 max-w-[480px] mx-auto"
+        className="italic text-lg text-ink-mid border-t border-b border-dashed border-gold/50 py-4 px-3 max-w-[480px] mx-auto leading-relaxed"
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.9, duration: 0.7 }}
