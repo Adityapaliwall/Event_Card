@@ -6,11 +6,10 @@ import { weddingData } from '../data/weddingData'
 
 export default function MusicPlayer() {
   const audioRef = useRef(null)
-  const toastTimer = useRef(null)
-
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState(false)
   const [showToast, setShowToast] = useState(false)
+  const toastTimer = useRef(null)
 
   useEffect(() => {
     const audio = new Audio(weddingData.audio.url)
@@ -18,7 +17,6 @@ export default function MusicPlayer() {
     audio.loop = true
     audio.preload = 'auto'
     audio.volume = 0.65
-
     audioRef.current = audio
 
     const onPlay = () => setPlaying(true)
@@ -32,58 +30,26 @@ export default function MusicPlayer() {
     audio.addEventListener('pause', onPause)
     audio.addEventListener('error', onError)
 
-    let waitingForInteraction = false
-
-    const removeInteractionListeners = () => {
-      document.removeEventListener('pointerdown', startAfterInteraction, true)
-      document.removeEventListener('keydown', startAfterInteraction, true)
-    }
-
-    const startAfterInteraction = (event) => {
-      // Let the music button handle its own click.
-      if (event.target?.closest?.('[data-music-toggle]')) return
-
-      removeInteractionListeners()
-      waitingForInteraction = false
-
-      audio.play().catch(() => {
-        setPlaying(false)
-      })
-    }
-
     const startMusic = () => {
+      if (!audio.paused) return
+
       audio.play().catch(() => {
-        // Autoplay may be blocked by the browser.
-        // Wait for the guest's first interaction.
-        if (!waitingForInteraction) {
-          waitingForInteraction = true
-
-          document.addEventListener(
-            'pointerdown',
-            startAfterInteraction,
-            true
-          )
-
-          document.addEventListener(
-            'keydown',
-            startAfterInteraction,
-            true
-          )
-        }
+        // Browser blocked autoplay; wait for a user gesture.
       })
     }
 
-    // Attempt autoplay when the website loads.
+    // Try autoplay when the page loads.
     startMusic()
 
-    return () => {
-      removeInteractionListeners()
-      audio.pause()
+    // Start music when the guest opens the invitation.
+    window.addEventListener('wedding-invitation-open', startMusic)
 
+    return () => {
+      window.removeEventListener('wedding-invitation-open', startMusic)
+      audio.pause()
       audio.removeEventListener('play', onPlay)
       audio.removeEventListener('pause', onPause)
       audio.removeEventListener('error', onError)
-
       clearTimeout(toastTimer.current)
       audioRef.current = null
     }
@@ -91,23 +57,16 @@ export default function MusicPlayer() {
 
   const showMessage = () => {
     setShowToast(true)
-
     clearTimeout(toastTimer.current)
 
     toastTimer.current = setTimeout(() => {
       setShowToast(false)
-    }, 4000)
+    }, 3500)
   }
 
   const toggleMusic = async () => {
     const audio = audioRef.current
-
     if (!audio) return
-
-    if (error) {
-      showMessage()
-      return
-    }
 
     if (audio.paused) {
       try {
@@ -122,7 +81,6 @@ export default function MusicPlayer() {
 
   return (
     <>
-      {/* Floating music control */}
       <motion.button
         type="button"
         data-music-toggle
@@ -138,7 +96,6 @@ export default function MusicPlayer() {
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         aria-label={playing ? 'Pause wedding music' : 'Play wedding music'}
-        title={playing ? 'Pause music' : 'Play music'}
       >
         <motion.div
           animate={playing ? { scale: [1, 1.15, 1] } : { scale: 1 }}
@@ -148,14 +105,11 @@ export default function MusicPlayer() {
             ease: 'easeInOut',
           }}
         >
-          {playing ? (
-            <Pause className="w-6 h-6" />
-          ) : (
-            <Music className="w-6 h-6" />
-          )}
+          {playing
+            ? <Pause className="w-6 h-6" />
+            : <Music className="w-6 h-6" />}
         </motion.div>
 
-        {/* Animated music indicator */}
         {playing && (
           <div className="absolute -bottom-[18px] left-1/2 -translate-x-1/2 flex gap-[3px] items-end h-3.5">
             {[0, 0.15, 0.3, 0.45].map((delay, index) => (
@@ -175,21 +129,15 @@ export default function MusicPlayer() {
         )}
       </motion.button>
 
-      {/* Error notification */}
       <AnimatePresence>
         {showToast && (
           <motion.div
             className="fixed bottom-[100px] right-6 z-[100] px-5 py-3.5 rounded-full bg-ink text-blush-light font-sans text-[0.82rem] max-w-[260px] pointer-events-none"
-            style={{
-              boxShadow: '0 12px 26px rgba(0,0,0,0.25)',
-            }}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
           >
-            {error
-              ? 'Music file not found. Check public/music/wedding-music.mp3.'
-              : 'Music could not start. Tap play to try again.'}
+            Music could not start. Please tap the music button.
           </motion.div>
         )}
       </AnimatePresence>
