@@ -10,7 +10,7 @@ export const weddingData = {
       parents: 'श्रीमती रेखा एवं श्री योगेश पालीवाल',
     },
     date: 'मंगलवार, 2 फरवरी 2027',
-    dateShort: '०२ · ०२ · २०२७',
+    dateShort: '02 · 02 · 2027',
     dateISO: '2027-02-02T19:30:00+05:30',
 
     invitationMessage:
