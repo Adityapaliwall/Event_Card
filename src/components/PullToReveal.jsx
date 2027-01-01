@@ -1,7 +1,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { CalendarPlus, ChevronRight, Hand, Sparkles } from 'lucide-react'
+import {
+  CalendarPlus,
+  ChevronRight,
+  Hand,
+  Sparkles,
+} from 'lucide-react'
+
 import Countdown from './Countdown'
 import { weddingData } from '../data/weddingData'
 
@@ -13,6 +19,7 @@ export default function PullToReveal() {
   const trackRef = useRef(null)
   const knobRef = useRef(null)
   const progressRef = useRef(0)
+
   const dragStart = useRef({
     x: 0,
     progress: 0,
@@ -27,7 +34,7 @@ export default function PullToReveal() {
     setProgress(next)
   }, [])
 
-  // Responsive slider measurement
+  // Measure slider width responsively.
   useEffect(() => {
     const track = trackRef.current
     const knob = knobRef.current
@@ -50,12 +57,13 @@ export default function PullToReveal() {
     return () => observer.disconnect()
   }, [])
 
-  // Start dragging anywhere on the invitation cover
+  // Start dragging anywhere on the invitation cover.
   const handlePointerDown = (event) => {
     if (revealed) return
 
-    // Only handle the primary pointer.
-    if (event.pointerType === 'mouse' && event.button !== 0) return
+    if (event.pointerType === 'mouse' && event.button !== 0) {
+      return
+    }
 
     event.preventDefault()
 
@@ -68,7 +76,7 @@ export default function PullToReveal() {
     setDragging(true)
   }
 
-  // Move the cover according to horizontal finger movement
+  // Move the cover with the finger or mouse.
   const handlePointerMove = (event) => {
     if (!dragging || maxX <= 0) return
 
@@ -80,7 +88,7 @@ export default function PullToReveal() {
     )
   }
 
-  // Finish dragging
+  // Finish the drag.
   const handlePointerUp = (event) => {
     if (!dragging) return
 
@@ -91,10 +99,8 @@ export default function PullToReveal() {
     setDragging(false)
 
     if (distance < 8) {
-      // A simple tap opens the invitation.
       updateProgress(1)
     } else {
-      // A partial swipe snaps back; a longer swipe opens.
       updateProgress(
         progressRef.current >= 0.4 ? 1 : 0
       )
@@ -107,7 +113,21 @@ export default function PullToReveal() {
     }
   }
 
-  // Keyboard accessibility
+  // Cancelled gestures should not accidentally open the invitation.
+  const handlePointerCancel = (event) => {
+    if (!dragging) return
+
+    setDragging(false)
+    updateProgress(0)
+
+    if (
+      event.currentTarget.hasPointerCapture(event.pointerId)
+    ) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+  }
+
+  // Keyboard accessibility.
   const handleKeyDown = (event) => {
     if (revealed) return
 
@@ -142,7 +162,7 @@ export default function PullToReveal() {
     }
   }
 
-  // Add wedding event to Google Calendar
+  // Add only the main wedding event to Google Calendar.
   const handleCalendar = () => {
     const {
       groom,
@@ -166,16 +186,19 @@ export default function PullToReveal() {
         .replace(/\.\d{3}/, '')
 
     const title =
-      `${groom.firstName} & ${bride.firstName} Wedding`
+      `शुभ विवाह - ${groom.firstName} एवं ${bride.firstName}`
 
     const location =
       `${venue.name}, ${venue.address}`
 
+    const details =
+      `${invitationMessage}\n\nसमय: सायं 7:30 बजे से 10:30 बजे तक।`
+
     const url =
-      `https://calendar.google.com/calendar/render?action=TEMPLATE` +
+      'https://calendar.google.com/calendar/render?action=TEMPLATE' +
       `&text=${encodeURIComponent(title)}` +
       `&dates=${formatDate(start)}/${formatDate(end)}` +
-      `&details=${encodeURIComponent(invitationMessage)}` +
+      `&details=${encodeURIComponent(details)}` +
       `&location=${encodeURIComponent(location)}`
 
     window.open(url, '_blank', 'noopener,noreferrer')
@@ -184,18 +207,9 @@ export default function PullToReveal() {
   return (
     <motion.section
       className="mb-12"
-      initial={{
-        opacity: 0,
-        y: 35,
-      }}
-      whileInView={{
-        opacity: 1,
-        y: 0,
-      }}
-      viewport={{
-        once: true,
-        amount: 0.15,
-      }}
+      initial={{ opacity: 0, y: 35 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
       transition={{
         duration: 0.8,
         ease: [0.22, 1, 0.36, 1],
@@ -243,7 +257,7 @@ export default function PullToReveal() {
             }}
           >
             <CalendarPlus className="w-4 h-4" />
-            Add to Google Calendar
+            Add Wedding to Google Calendar
           </button>
         </div>
 
@@ -253,7 +267,7 @@ export default function PullToReveal() {
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
+          onPointerCancel={handlePointerCancel}
           style={{
             background: `
               linear-gradient(
@@ -262,22 +276,15 @@ export default function PullToReveal() {
                 rgba(232, 184, 174, 0.78) 100%
               )
             `,
-
             backdropFilter: 'blur(14px)',
             WebkitBackdropFilter: 'blur(14px)',
-
             clipPath: `inset(0 0 0 ${progress * 100}%)`,
-
             transition: dragging
               ? 'none'
               : 'clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1)',
-
             pointerEvents: revealed ? 'none' : 'auto',
-
             touchAction: 'pan-y',
-
             cursor: dragging ? 'grabbing' : 'grab',
-
             userSelect: 'none',
             WebkitUserSelect: 'none',
           }}
@@ -316,18 +323,13 @@ export default function PullToReveal() {
           style={{
             background:
               'linear-gradient(90deg, #b58b22, #f2d77d, #b58b22)',
-
             boxShadow:
               '0 4px 12px rgba(197,160,40,0.3)',
-
             opacity: revealed ? 0 : 1,
-
             transition: 'opacity 0.4s ease',
-
             pointerEvents: 'none',
           }}
         >
-          {/* Golden handle follows the reveal progress */}
           <div
             ref={knobRef}
             role="slider"
@@ -344,24 +346,17 @@ export default function PullToReveal() {
             className="absolute top-1/2 w-14 h-14 rounded-full flex items-center justify-center select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a77b19]"
             style={{
               left: 0,
-
               transform:
                 `translate(${progress * maxX}px, -50%)`,
-
               background:
                 'radial-gradient(circle at 32% 30%, #fff0bd, #c5a028)',
-
               border: '2px solid #fffaf0',
-
               boxShadow:
                 '0 6px 18px rgba(197,160,40,0.5), inset 0 2px 6px rgba(255,255,255,0.7)',
-
               transition: dragging
                 ? 'none'
                 : 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)',
-
               color: '#6e2c38',
-
               zIndex: 8,
             }}
             onKeyDown={handleKeyDown}
