@@ -1,3 +1,4 @@
+
 import { motion } from 'framer-motion'
 import { Sparkles, MailOpen } from 'lucide-react'
 import { weddingData } from '../data/weddingData'
@@ -7,7 +8,7 @@ export default function CoverScreen({ onOpen }) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
       style={{
         background: `
           radial-gradient(circle at 20% 15%, rgba(245, 213, 203, 0.6) 0%, transparent 45%),
@@ -20,7 +21,7 @@ export default function CoverScreen({ onOpen }) {
       transition={{ duration: 0.9, ease: 'easeInOut' }}
     >
       <motion.div
-        className="relative max-w-[440px] w-full px-8 pt-12 pb-10 text-center rounded-[18px]"
+        className="relative max-w-[440px] w-full px-5 sm:px-8 pt-10 sm:pt-12 pb-8 sm:pb-10 text-center rounded-[18px]"
         style={{
           background: 'rgba(255, 252, 249, 0.85)',
           border: '1.5px solid rgba(197, 160, 40, 0.45)',
@@ -53,23 +54,25 @@ export default function CoverScreen({ onOpen }) {
           <span className="text-[2.6rem] leading-none">ॐ</span>
         </motion.div>
 
-        <p className="font-sans text-[0.72rem] tracking-[4px] uppercase text-ink-soft mb-2.5">
+        <p className="font-sans text-[0.65rem] sm:text-[0.72rem] tracking-[3px] sm:tracking-[4px] uppercase text-ink-soft mb-3">
           Together with families
         </p>
 
-        <h1 className="font-script text-5xl leading-none text-rose-dark my-2">
-          {groom.firstName}
-          <span className="font-serif text-3xl text-gold mx-1.5 align-middle">&</span>
-          {bride.firstName}
+        <h1 className="font-script text-[clamp(2.5rem,8vw,3rem)] leading-[1.15] text-rose-dark my-3 flex flex-wrap justify-center items-center gap-x-2">
+          <span>{groom.firstName}</span>
+          <span className="font-serif text-3xl text-gold">&</span>
+          <span>{bride.firstName}</span>
         </h1>
 
         <div className="w-[60px] h-px bg-gradient-to-r from-transparent via-gold to-transparent mx-auto my-5" />
 
-        <p className="font-sans tracking-[4px] text-sm text-ink-soft">{dateShort}</p>
+        <p className="font-sans tracking-[3px] sm:tracking-[4px] text-sm text-ink-soft">
+          {dateShort}
+        </p>
 
         <motion.button
           onClick={onOpen}
-          className="mt-4 px-10 py-4 rounded-full font-sans text-[0.95rem] tracking-[1px] text-[#2e1e14] inline-flex items-center gap-2.5 cursor-pointer"
+          className="mt-6 px-8 sm:px-10 py-4 rounded-full font-sans text-[0.95rem] tracking-[1px] text-[#2e1e14] inline-flex items-center justify-center gap-2.5 cursor-pointer max-w-full"
           style={{
             background: 'linear-gradient(135deg, #d9b8a4, #c9a48e)',
             border: '1px solid rgba(255, 255, 255, 0.5)',
@@ -85,7 +88,7 @@ export default function CoverScreen({ onOpen }) {
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
         >
-          <MailOpen className="w-4 h-4" />
+          <MailOpen className="w-4 h-4 shrink-0" />
           Open Invitation
         </motion.button>
       </motion.div>
