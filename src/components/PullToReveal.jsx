@@ -13,17 +13,21 @@ export default function PullToReveal() {
   const trackRef = useRef(null)
   const knobRef = useRef(null)
   const progressRef = useRef(0)
-  const dragStart = useRef({ x: 0, progress: 0 })
+  const dragStart = useRef({
+    x: 0,
+    progress: 0,
+  })
 
   const revealed = progress >= 0.99
 
   const updateProgress = useCallback((value) => {
     const next = Math.max(0, Math.min(1, value))
+
     progressRef.current = next
     setProgress(next)
   }, [])
 
-  // Measure slider width responsively
+  // Responsive slider measurement
   useEffect(() => {
     const track = trackRef.current
     const knob = knobRef.current
@@ -31,21 +35,27 @@ export default function PullToReveal() {
     if (!track || !knob) return
 
     const measure = () => {
-      setMaxX(Math.max(0, track.clientWidth - knob.offsetWidth))
+      setMaxX(
+        Math.max(0, track.clientWidth - knob.offsetWidth)
+      )
     }
 
     measure()
 
     const observer = new ResizeObserver(measure)
+
     observer.observe(track)
     observer.observe(knob)
 
     return () => observer.disconnect()
   }, [])
 
-  // Start dragging anywhere on the cover
+  // Start dragging anywhere on the invitation cover
   const handlePointerDown = (event) => {
     if (revealed) return
+
+    // Only handle the primary pointer.
+    if (event.pointerType === 'mouse' && event.button !== 0) return
 
     event.preventDefault()
 
@@ -58,18 +68,19 @@ export default function PullToReveal() {
     setDragging(true)
   }
 
-  // Move the reveal according to finger movement
+  // Move the cover according to horizontal finger movement
   const handlePointerMove = (event) => {
     if (!dragging || maxX <= 0) return
 
-    const distance = event.clientX - dragStart.current.x
+    const distance =
+      event.clientX - dragStart.current.x
 
     updateProgress(
       dragStart.current.progress + distance / maxX
     )
   }
 
-  // Complete or reset the reveal
+  // Finish dragging
   const handlePointerUp = (event) => {
     if (!dragging) return
 
@@ -80,12 +91,18 @@ export default function PullToReveal() {
     setDragging(false)
 
     if (distance < 8) {
+      // A simple tap opens the invitation.
       updateProgress(1)
     } else {
-      updateProgress(progressRef.current >= 0.4 ? 1 : 0)
+      // A partial swipe snaps back; a longer swipe opens.
+      updateProgress(
+        progressRef.current >= 0.4 ? 1 : 0
+      )
     }
 
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+    if (
+      event.currentTarget.hasPointerCapture(event.pointerId)
+    ) {
       event.currentTarget.releasePointerCapture(event.pointerId)
     }
   }
@@ -94,27 +111,38 @@ export default function PullToReveal() {
   const handleKeyDown = (event) => {
     if (revealed) return
 
-    if (event.key === 'ArrowRight' || event.key === 'End') {
+    if (
+      event.key === 'ArrowRight' ||
+      event.key === 'End'
+    ) {
       event.preventDefault()
+
       updateProgress(
         event.key === 'End'
           ? 1
           : Math.min(1, progressRef.current + 0.1)
       )
-    } else if (event.key === 'ArrowLeft' || event.key === 'Home') {
+    } else if (
+      event.key === 'ArrowLeft' ||
+      event.key === 'Home'
+    ) {
       event.preventDefault()
+
       updateProgress(
         event.key === 'Home'
           ? 0
           : Math.max(0, progressRef.current - 0.1)
       )
-    } else if (event.key === 'Enter' || event.key === ' ') {
+    } else if (
+      event.key === 'Enter' ||
+      event.key === ' '
+    ) {
       event.preventDefault()
       updateProgress(1)
     }
   }
 
-  // Google Calendar event
+  // Add wedding event to Google Calendar
   const handleCalendar = () => {
     const {
       groom,
@@ -126,17 +154,22 @@ export default function PullToReveal() {
     const { venue } = weddingData
 
     const start = new Date(dateISO)
+
     const end = new Date(
       start.getTime() + 3 * 60 * 60 * 1000
     )
 
     const formatDate = (date) =>
-      date.toISOString()
+      date
+        .toISOString()
         .replace(/[-:]/g, '')
         .replace(/\.\d{3}/, '')
 
-    const title = `${groom.firstName} & ${bride.firstName} Wedding`
-    const location = `${venue.name}, ${venue.address}`
+    const title =
+      `${groom.firstName} & ${bride.firstName} Wedding`
+
+    const location =
+      `${venue.name}, ${venue.address}`
 
     const url =
       `https://calendar.google.com/calendar/render?action=TEMPLATE` +
@@ -151,9 +184,18 @@ export default function PullToReveal() {
   return (
     <motion.section
       className="mb-12"
-      initial={{ opacity: 0, y: 35 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      initial={{
+        opacity: 0,
+        y: 35,
+      }}
+      whileInView={{
+        opacity: 1,
+        y: 0,
+      }}
+      viewport={{
+        once: true,
+        amount: 0.15,
+      }}
       transition={{
         duration: 0.8,
         ease: [0.22, 1, 0.36, 1],
@@ -164,10 +206,11 @@ export default function PullToReveal() {
         style={{
           background: 'rgba(255, 252, 249, 0.8)',
           border: '1px solid rgba(197, 160, 40, 0.3)',
-          boxShadow: '0 15px 35px -12px rgba(183, 110, 121, 0.22)',
+          boxShadow:
+            '0 15px 35px -12px rgba(183, 110, 121, 0.22)',
         }}
       >
-        {/* Wedding date content */}
+        {/* Wedding date and countdown */}
         <div className="px-5 pt-10 pb-24 text-center">
           <div className="flex items-center justify-center gap-2 mb-3">
             <Sparkles className="w-4 h-4 text-[#c5a028]" />
@@ -183,15 +226,20 @@ export default function PullToReveal() {
             {weddingData.couple.date}
           </h2>
 
-          <Countdown targetDate={weddingData.couple.dateISO} />
+          <Countdown
+            targetDate={weddingData.couple.dateISO}
+          />
 
           <button
+            type="button"
             onClick={handleCalendar}
             className="mt-5 px-6 py-3 rounded-full font-sans text-sm tracking-wide text-[#2e1e14] inline-flex items-center gap-2.5 cursor-pointer transition-transform hover:scale-[1.03] active:scale-[0.97]"
             style={{
-              background: 'linear-gradient(135deg, #ead5b0, #d9b8a4)',
+              background:
+                'linear-gradient(135deg, #ead5b0, #d9b8a4)',
               border: '1px solid rgba(255,255,255,0.7)',
-              boxShadow: '0 6px 14px rgba(183,110,121,0.2)',
+              boxShadow:
+                '0 6px 14px rgba(183,110,121,0.2)',
             }}
           >
             <CalendarPlus className="w-4 h-4" />
@@ -199,7 +247,7 @@ export default function PullToReveal() {
           </button>
         </div>
 
-        {/* Full cover: swipe anywhere to reveal */}
+        {/* Frosted glass invitation cover */}
         <div
           className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-3 p-6 text-center rounded-[30px]"
           onPointerDown={handlePointerDown}
@@ -208,24 +256,28 @@ export default function PullToReveal() {
           onPointerCancel={handlePointerUp}
           style={{
             background: `
-              radial-gradient(
-                circle at 25% 20%,
-                rgba(255,252,249,0.95),
-                transparent 55%
-              ),
               linear-gradient(
                 135deg,
-                #f5ded2 0%,
-                #e8b8ae 100%
+                rgba(245, 222, 210, 0.82) 0%,
+                rgba(232, 184, 174, 0.78) 100%
               )
             `,
+
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+
             clipPath: `inset(0 0 0 ${progress * 100}%)`,
+
             transition: dragging
               ? 'none'
               : 'clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1)',
+
             pointerEvents: revealed ? 'none' : 'auto',
+
             touchAction: 'pan-y',
+
             cursor: dragging ? 'grabbing' : 'grab',
+
             userSelect: 'none',
             WebkitUserSelect: 'none',
           }}
@@ -257,18 +309,25 @@ export default function PullToReveal() {
           </p>
         </div>
 
-        {/* Golden slider handle */}
+        {/* Decorative golden slider track */}
         <div
           ref={trackRef}
           className="absolute left-6 right-6 bottom-9 h-2 z-[7] rounded-full"
           style={{
-            background: 'linear-gradient(90deg, #b58b22, #f2d77d, #b58b22)',
-            boxShadow: '0 4px 12px rgba(197,160,40,0.3)',
+            background:
+              'linear-gradient(90deg, #b58b22, #f2d77d, #b58b22)',
+
+            boxShadow:
+              '0 4px 12px rgba(197,160,40,0.3)',
+
             opacity: revealed ? 0 : 1,
+
             transition: 'opacity 0.4s ease',
+
             pointerEvents: 'none',
           }}
         >
+          {/* Golden handle follows the reveal progress */}
           <div
             ref={knobRef}
             role="slider"
@@ -278,19 +337,31 @@ export default function PullToReveal() {
             aria-valuemax={100}
             aria-valuenow={Math.round(progress * 100)}
             aria-valuetext={
-              revealed ? 'Invitation revealed' : 'Slide to reveal'
+              revealed
+                ? 'Invitation revealed'
+                : 'Slide to reveal'
             }
             className="absolute top-1/2 w-14 h-14 rounded-full flex items-center justify-center select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a77b19]"
             style={{
               left: 0,
-              transform: `translate(${progress * maxX}px, -50%)`,
-              background: 'radial-gradient(circle at 32% 30%, #fff0bd, #c5a028)',
+
+              transform:
+                `translate(${progress * maxX}px, -50%)`,
+
+              background:
+                'radial-gradient(circle at 32% 30%, #fff0bd, #c5a028)',
+
               border: '2px solid #fffaf0',
-              boxShadow: '0 6px 18px rgba(197,160,40,0.5), inset 0 2px 6px rgba(255,255,255,0.7)',
+
+              boxShadow:
+                '0 6px 18px rgba(197,160,40,0.5), inset 0 2px 6px rgba(255,255,255,0.7)',
+
               transition: dragging
                 ? 'none'
                 : 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)',
+
               color: '#6e2c38',
+
               zIndex: 8,
             }}
             onKeyDown={handleKeyDown}
@@ -313,4 +384,3 @@ export default function PullToReveal() {
     </motion.section>
   )
 }
- 
