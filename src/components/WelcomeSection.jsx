@@ -31,17 +31,19 @@ export default function WelcomeSection() {
         Shubh Vivah
       </motion.p>
 
+      {/* Bride first, Groom second */}
       <motion.h2
         className="font-script text-[clamp(2.5rem,8vw,3rem)] leading-[1.2] text-rose-dark my-3 flex flex-wrap justify-center items-center gap-x-2"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.55, duration: 0.8 }}
       >
-        <span>{groom.firstName}</span>
-        <span className="font-serif text-3xl sm:text-4xl text-gold">&</span>
         <span>{bride.firstName}</span>
+        <span className="font-serif text-3xl sm:text-4xl text-gold">&</span>
+        <span>{groom.firstName}</span>
       </motion.h2>
 
+      {/* Bride's family first, Groom's family second */}
       <motion.div
         className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-start gap-5 sm:gap-6 my-7 max-w-[520px] mx-auto w-full"
         initial={{ opacity: 0, y: 15 }}
@@ -50,10 +52,10 @@ export default function WelcomeSection() {
       >
         <div className="w-full min-w-0 text-center">
           <p className="font-sans text-[0.68rem] tracking-[2px] uppercase text-ink-soft mb-2">
-            Son of
+            Daughter of
           </p>
           <p className="text-ink-mid font-medium text-base leading-relaxed break-words">
-            {groom.parents}
+            {bride.parents}
           </p>
         </div>
 
@@ -61,10 +63,10 @@ export default function WelcomeSection() {
 
         <div className="w-full min-w-0 text-center">
           <p className="font-sans text-[0.68rem] tracking-[2px] uppercase text-ink-soft mb-2">
-            Daughter of
+            Son of
           </p>
           <p className="text-ink-mid font-medium text-base leading-relaxed break-words">
-            {bride.parents}
+            {groom.parents}
           </p>
         </div>
       </motion.div>
