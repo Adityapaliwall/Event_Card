@@ -58,10 +58,11 @@ export default function CoverScreen({ onOpen }) {
           Together with families
         </p>
 
+        {/* Bride first, Groom second */}
         <h1 className="font-script text-[clamp(2.5rem,8vw,3rem)] leading-[1.15] text-rose-dark my-3 flex flex-wrap justify-center items-center gap-x-2">
-          <span>{groom.firstName}</span>
-          <span className="font-serif text-3xl text-gold">&</span>
           <span>{bride.firstName}</span>
+          <span className="font-serif text-3xl text-gold">&</span>
+          <span>{groom.firstName}</span>
         </h1>
 
         <div className="w-[60px] h-px bg-gradient-to-r from-transparent via-gold to-transparent mx-auto my-5" />
